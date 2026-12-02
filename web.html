@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Embed Controls</title>
+    <style>
+        .container {
+            max-width: 800px;
+            margin: 50px auto;
+            font-family: sans-serif;
+        }
+        .controls {
+            margin-bottom: 10px;
+            display: flex;
+            gap: 10px;
+        }
+        button {
+            padding: 8px 16px;
+            font-size: 14px;
+            cursor: pointer;
+            border: 1px solid #ccc;
+            background-color: #f9f9f9;
+            border-radius: 4px;
+        }
+        button:hover {
+            background-color: #e9e9e9;
+        }
+        
+        /* Standard Iframe Style */
+        .iframe-wrapper {
+            position: relative;
+            width: 100%;
+            height: 500px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+
+        /* Fake Full Page View Style */
+        .iframe-wrapper.full-page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 99999;
+            border: none;
+            border-radius: 0;
+        }
+
+        /* Floating Close Button for Full Page mode */
+        #closeButton {
+            display: none;
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            z-index: 100000;
+            background-color: #ff4d4d;
+            color: white;
+            border: none;
+            font-weight: bold;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        #closeButton:hover {
+            background-color: #cc3333;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="controls">
+        <button onclick="toggleFullPage()">Full Screen</button>
+        <button onclick="openAboutBlank()">Open in New Tab</button>
+        <button onclick="reloadIframe()">Reload</button>
+    </div>
+
+    <div id="embedWrapper" class="iframe-wrapper">
+        <iframe id="myIframe" src="https://www.google.com/webhp?igu=1"></iframe>
+    </div>
+</div>
+
+<!-- Floating escape button visible only when iframe covers the viewport -->
+<button id="closeButton" onclick="toggleFullPage()">Exit Full Screen</button>
+
+<script>
+    const iframe = document.getElementById('myIframe');
+    const wrapper = document.getElementById('embedWrapper');
+    const closeBtn = document.getElementById('closeButton');
+
+    function toggleFullPage() {
+        wrapper.classList.toggle('full-page');
+        
+        if (wrapper.classList.contains('full-page')) {
+            closeBtn.style.display = 'block';
+            iframe.focus(); // Focus iframe so keyboard events map correctly
+        } else {
+            closeBtn.style.display = 'none';
+        }
+    }
+
+    function openAboutBlank() {
+        const targetUrl = "https://www.google.com/webhp?igu=1";
+        const newWindow = window.open('about:blank', '_blank');
+        if (newWindow) {
+            newWindow.document.write(`
+                <html style="margin:0;padding:0;overflow:hidden;">
+                <head><title>Embedded Page</title></head>
+                <body style="margin:0;padding:0;overflow:hidden;">
+                    <iframe src="${targetUrl}" style="width:100vw;height:100vh;border:none;margin:0;padding:0;display:block;"></iframe>
+                </body>
+                </html>
+            `);
+            newWindow.document.close();
+        } else {
+            alert("Popup blocker active! Please allow popups to open this page in a new tab.");
+        }
+    }
+
+    function reloadIframe() {
+        iframe.src = "https://www.google.com/webhp?igu=1";
+    }
+
+    // Keyboard listener to catch the 'Escape' key and exit full-page mode smoothly
+    window.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape' || event.keyCode === 27) {
+            if (wrapper.classList.contains('full-page')) {
+                toggleFullPage();
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
